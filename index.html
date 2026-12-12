@@ -108,12 +108,7 @@
     <div class="gate-box">
       <h1>🏢 AI 비서실</h1>
       <p>피클 AI &amp; 메타 뮤즈의 통합 대화방입니다.<br>허용된 Google 계정으로 로그인해 주세요.</p>
-      <div id="g_id_onload"
-           data-client_id=""
-           data-callback="handleGoogleLogin"
-           data-auto_prompt="false">
-      </div>
-      <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="outline" data-text="signin_with" data-size="large"></div>
+      <div id="g_id_btn" style="display:flex; justify-content:center;"></div>
       <p id="login-err" style="color:#EF4444; margin-top:14px; font-size:12px; display:none;"></p>
     </div>
   </div>
@@ -171,12 +166,26 @@
     var relayUrl = (window.AI_OFFICE_CONFIG && window.AI_OFFICE_CONFIG.RELAY_SERVER_URL) ? window.AI_OFFICE_CONFIG.RELAY_SERVER_URL.replace(/\/$/, "") : "";
     var pollTimer = null;
 
-    window.onload = function() {
-      if (window.AI_OFFICE_CONFIG && window.AI_OFFICE_CONFIG.GOOGLE_CLIENT_ID) {
-        var el = document.getElementById("g_id_onload");
-        if (el) el.setAttribute("data-client_id", window.AI_OFFICE_CONFIG.GOOGLE_CLIENT_ID);
+    function initGoogleBtn() {
+      var cid = window.AI_OFFICE_CONFIG ? window.AI_OFFICE_CONFIG.GOOGLE_CLIENT_ID : "";
+      if (window.google && window.google.accounts && window.google.accounts.id && cid) {
+        window.google.accounts.id.initialize({
+          client_id: cid,
+          callback: handleGoogleLogin,
+          auto_select: false
+        });
+        window.google.accounts.id.renderButton(
+          document.getElementById("g_id_btn"),
+          { theme: "outline", size: "large", text: "signin_with", shape: "rectangular" }
+        );
+      } else {
+        setTimeout(initGoogleBtn, 200);
       }
+    }
+
+    window.onload = function() {
       setTurns(currentTurns);
+      initGoogleBtn();
       checkSavedAuth();
     };
 
